@@ -33,6 +33,11 @@ import luti.server.infrastructure.persistence.UrlMappingRepository;
 @Testcontainers
 class RedirectIntegrationTest {
 
+	// 클릭 집계 검증용 요청은 봇으로 오인되지 않도록 실제 브라우저 User-Agent를 명시해야 함
+	// (BotDetector가 User-Agent 없는 요청은 봇으로 취급해 클릭수를 집계하지 않음)
+	private static final String BROWSER_USER_AGENT =
+		"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
 	@Container
 	static MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.0")
 		.withDatabaseName("testdb")
@@ -145,7 +150,8 @@ class RedirectIntegrationTest {
 		System.out.println("초기 Redis 클릭 횟수: " + getClickCountFromRedis(scrambledId));
 
 		// When: 리다이렉트 호출
-		mockMvc.perform(get("/" + shortCode))
+		mockMvc.perform(get("/" + shortCode)
+				.header("User-Agent", BROWSER_USER_AGENT))
 			.andExpect(status().isFound());
 
 		// 비동기 처리 대기
@@ -182,7 +188,8 @@ class RedirectIntegrationTest {
 
 		// When: 여러 번 리다이렉트 호출
 		for (int i = 0; i < clickTimes; i++) {
-			mockMvc.perform(get("/" + shortCode))
+			mockMvc.perform(get("/" + shortCode)
+					.header("User-Agent", BROWSER_USER_AGENT))
 				.andExpect(status().isFound());
 		}
 
@@ -242,7 +249,8 @@ class RedirectIntegrationTest {
 		for (int i = 0; i < concurrentRequests; i++) {
 			threads[i] = new Thread(() -> {
 				try {
-					mockMvc.perform(get("/" + shortCode))
+					mockMvc.perform(get("/" + shortCode)
+							.header("User-Agent", BROWSER_USER_AGENT))
 						.andExpect(status().isFound());
 				} catch (Exception e) {
 					throw new RuntimeException(e);

@@ -347,19 +347,20 @@ class UrlShorteningControllerTest {
 		}
 
 		@Test
-		@DisplayName("GET 메서드 요청 - GlobalExceptionHandler가 400 반환, CommandBus 호출 없음")
-		void GET_메서드_400() throws Exception {
+		@DisplayName("GET 메서드 요청 - GlobalExceptionHandler가 405 반환, CommandBus 호출 없음")
+		void GET_메서드_405() throws Exception {
 			// Given: /api/v1/url/shorten 은 POST만 허용
-			// GlobalExceptionHandler 가 HttpRequestMethodNotSupportedException 을 400으로 처리함
+			// GlobalExceptionHandler의 handleMethodNotSupportedException이
+			// HttpRequestMethodNotSupportedException을 405로 처리함 (봇 스캔 등 예상된 요청)
 
 			System.out.println("=== GET 메서드로 잘못된 요청 ===");
 
 			// When & Then
 			mockMvc.perform(get("/api/v1/url/shorten")
 					.contentType(MediaType.APPLICATION_JSON))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isMethodNotAllowed());
 
-			System.out.println("400 Bad Request 확인 (GlobalExceptionHandler 처리)");
+			System.out.println("405 Method Not Allowed 확인 (GlobalExceptionHandler 처리)");
 
 			verifyNoInteractions(commandBus);
 		}

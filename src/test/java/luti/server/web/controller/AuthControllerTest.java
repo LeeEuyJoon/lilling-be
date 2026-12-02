@@ -24,6 +24,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import luti.server.exception.GlobalExceptionHandler;
+import luti.server.infrastructure.security.AuthTokenService;
 
 /**
  * AuthController 슬라이스 테스트.
@@ -58,6 +59,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private JpaMetamodelMappingContext jpaMetamodelMappingContext;
+
+    @MockitoBean
+    private AuthTokenService authTokenService;
 
     private SecurityContext buildSecurityContext(String username) {
         UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(

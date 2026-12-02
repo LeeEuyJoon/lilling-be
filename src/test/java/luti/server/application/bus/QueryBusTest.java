@@ -61,7 +61,7 @@ class QueryBusTest {
         void RedirectQuery_등록된핸들러_라우팅() {
             // Given
             String shortCode = "abc1234";
-            RedirectQuery query = new RedirectQuery(shortCode);
+            RedirectQuery query = new RedirectQuery(shortCode, "test-agent");
             RedirectResult expected = RedirectResult.of("https://www.example.com");
 
             @SuppressWarnings("unchecked")
@@ -125,7 +125,7 @@ class QueryBusTest {
 
             QueryBus queryBus = new QueryBus(List.of(redirectHandler, anotherHandler));
 
-            RedirectQuery redirectQuery = new RedirectQuery("abc1234");
+            RedirectQuery redirectQuery = new RedirectQuery("abc1234", "test-agent");
             AnotherQuery anotherQuery = new AnotherQuery("hello");
 
             System.out.println("=== 여러 핸들러 라우팅 검증 ===");
@@ -211,7 +211,7 @@ class QueryBusTest {
             // Given
             QueryBus emptyQueryBus = new QueryBus(List.of());
 
-            RedirectQuery query = new RedirectQuery("abc1234");
+            RedirectQuery query = new RedirectQuery("abc1234", "test-agent");
 
             System.out.println("=== 빈 QueryBus 예외 검증 ===");
 
