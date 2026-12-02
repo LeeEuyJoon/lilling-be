@@ -1,5 +1,6 @@
 package luti.server.application.handler.query;
 
+import luti.server.domain.util.BotDetector;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -34,7 +35,10 @@ public class RedirectQueryHandler implements QueryHandler<RedirectQuery, Redirec
 		Long decodedId = base62Encoder.decode(query.getShortCode());
 
 		String originalUrl = urlQueryService.getOriginalUrl(decodedId);
-		clickCountService.recordClick(decodedId); // async
+
+		if (!BotDetector.isBot(query.getUserAgent())) {
+			clickCountService.recordClick(decodedId); // async
+		}
 
 		RedirectResult result = RedirectResult.of(originalUrl);
 

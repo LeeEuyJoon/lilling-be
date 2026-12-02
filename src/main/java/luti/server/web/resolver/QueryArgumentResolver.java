@@ -61,6 +61,11 @@ public class QueryArgumentResolver implements HandlerMethodArgumentResolver {
 			params.put("memberId", memberId);
 		}
 
+		String userAgent = request.getHeader("User-Agent");
+		if (userAgent != null) {
+			params.put("userAgent", userAgent);
+		}
+
 		return objectMapper.convertValue(params, parameter.getParameterType());
 	}
 }
