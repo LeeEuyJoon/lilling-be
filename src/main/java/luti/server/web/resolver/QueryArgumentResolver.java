@@ -41,31 +41,41 @@ public class QueryArgumentResolver implements HandlerMethodArgumentResolver {
 		HttpServletRequest request = (HttpServletRequest) webRequest.getNativeRequest();
 
 		Map<String, Object> params = new HashMap<>();
-
-		// query params 수집
-		request.getParameterMap().forEach((k, v) ->
-			params.put(k, v.length == 1 ? v[0] : Arrays.asList(v)));
-
-		// path variables 수집
-		@SuppressWarnings("unchecked")
-		Map<String, String> pathVars = (Map<String, String>)
-			request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
-		if (pathVars != null) {
-			params.putAll(pathVars);
-		}
-
-		// memberId 추가
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-		Long memberId = AuthExtractor.extractMemberId(authentication);
-		if (memberId != null) {
-			params.put("memberId", memberId);
-		}
-
-		String userAgent = request.getHeader("User-Agent");
-		if (userAgent != null) {
-			params.put("userAgent", userAgent);
-		}
+		params.putAll(extractQueryParams(request));
+		params.putAll(extractPathVariables(request));
+		putIfPresent(params, "memberId", extractMemberId());
+		putIfPresent(params, "userAgent", extractUserAgent(request));
 
 		return objectMapper.convertValue(params, parameter.getParameterType());
 	}
+
+	private Map<String, Object> extractQueryParams(HttpServletRequest request) {
+		Map<String, Object> result = new HashMap<>();
+		request.getParameterMap().forEach((k, v) ->
+				result.put(k, v.length == 1 ? v[0] : Arrays.asList(v)));
+		return result;
+	}
+
+	private Map<String, String> extractPathVariables(HttpServletRequest request) {
+		@SuppressWarnings("unchecked")
+		Map<String, String> pathVars = (Map<String, String>)
+				request.getAttribute(HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
+		return pathVars != null ? pathVars : Map.of();
+	}
+
+	private Long extractMemberId() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		return AuthExtractor.extractMemberId(authentication);
+	}
+
+	private String extractUserAgent(HttpServletRequest request) {
+		return request.getHeader("User-Agent");
+	}
+
+	private void putIfPresent(Map<String, Object> params, String key, Object value) {
+		if (value != null) {
+			params.put(key, value);
+		}
+	}
+
 }
